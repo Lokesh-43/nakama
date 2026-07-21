@@ -373,6 +373,31 @@ function acceptJoinRequest(requestId, teamId, fromUid, fromEmail) {
   });
 }
 
+function leaveTeam(teamId, eventId) {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const teamRef = db.collection("teams").doc(teamId);
+  teamRef.get().then((doc) => {
+    if (!doc.exists) return;
+    const team = doc.data();
+    const updatedMembers = team.members.filter(m => m.uid !== user.uid);
+
+    if (updatedMembers.length === 0) {
+      // If the last person leaves, delete the team entirely
+      teamRef.delete().then(() => {
+        loadTeams(eventId);
+        loadMyTeams();
+      });
+    } else {
+      teamRef.update({ members: updatedMembers }).then(() => {
+        loadTeams(eventId);
+        loadMyTeams();
+      });
+    }
+  });
+}
+
 // ===== MY TEAMS =====
 function loadMyTeams() {
   const user = auth.currentUser;
