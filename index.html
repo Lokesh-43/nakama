@@ -1,96 +1,264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nakama - Find Your Team</title>
+  <title>仲間 Nakama — Find Your Team</title>
   <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤝</text></svg>">
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@600;700;800&family=Shippori+Mincho:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <header>
-    <h1>Nakama</h1>
-    <p>Find your teammates. Never miss an event.</p>
-    <button id="logout-btn" style="display:none;">Logout</button>
+  <!-- ========== SAKURA PETALS ========== -->
+  <div id="sakura-container" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== -->
+  <header id="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⛩️</span>
+        <span class="logo-text">仲間<span class="logo-text-jp">NAKAMA</span></span>
+      </div>
+      <p class="tagline">Find your teammates. Never miss an event.<span class="tagline-jp">— 仲間と出会おう</span></p>
+      <div class="header-actions">
+        <div id="user-chip" class="user-chip" style="display:none;">
+          <span id="chip-avatar" class="chip-avatar">👤</span>
+          <span id="chip-name">—</span>
+        </div>
+        <button id="logout-btn" style="display:none;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
   </header>
 
   <main>
-    <section id="auth-section">
-      <p style="text-align:center; color:#555; margin-bottom:15px;">
-        👋 Find teammates for your next college event — hackathons, cultural fests, sports, and more.
-      </p>
-      <h2>Sign Up / Login</h2>
-      <input type="email" id="email" placeholder="College Email">
-      <input type="password" id="password" placeholder="Password">
-      <button id="signup-btn">Sign Up</button>
-      <button id="login-btn">Login</button>
-      <p id="auth-status"></p>
+
+    <!-- ========== LOADING SCREEN ========== -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="spinner"></div>
+      <p><span class="loading-kanji">参</span> Loading Nakama…</p>
+    </div>
+
+    <!-- ========== AUTH SECTION ========== -->
+    <section id="auth-section" class="panel auth-panel">
+      <div class="auth-hero">
+        <span class="auth-hero-icon">⛩️</span>
+        <h2>Welcome to Nakama <span class="kanji">仲間</span></h2>
+        <p>Find teammates for your next college event — hackathons, cultural fests, sports, and more.<br>
+          <em>仲間と共に、最高の瞬間を。</em>
+        </p>
+      </div>
+
+      <div class="auth-toggle">
+        <button id="toggle-login-btn" class="auth-mode-btn active">Login 登録</button>
+        <button id="toggle-signup-btn" class="auth-mode-btn">Sign Up 登録</button>
+      </div>
+
+      <form id="auth-form" autocomplete="on">
+        <div class="input-group">
+          <label for="email"><i class="fas fa-envelope"></i> College Email メール</label>
+          <input type="email" id="email" placeholder="you@gprec.ac.in" required>
+        </div>
+        <div class="input-group">
+          <label for="password"><i class="fas fa-lock"></i> Password パスワード</label>
+          <input type="password" id="password" placeholder="••••••••" required minlength="6">
+        </div>
+        <p id="auth-hint" class="auth-hint">Use your <strong>@gprec.ac.in</strong> email to sign up</p>
+        <button id="auth-submit-btn" class="primary-btn" type="submit">
+          <span class="btn-label">Login</span>
+          <span class="btn-spinner hidden"><i class="fas fa-circle-notch fa-spin"></i></span>
+        </button>
+      </form>
+      <p id="auth-status" class="status-msg"></p>
     </section>
 
+    <!-- ========== TAB NAVIGATION ========== -->
     <nav id="tab-nav" style="display:none;">
-      <button class="tab-btn active" data-tab="events-tab">Events</button>
-      <button class="tab-btn" data-tab="requests-tab">Requests</button>
-      <button class="tab-btn" data-tab="myteams-tab">My Teams</button>
-      <button class="tab-btn" data-tab="profile-tab">Profile</button>
+      <button class="tab-btn active" data-tab="events-tab"><i class="fas fa-calendar-alt"></i><span>Events 行事</span></button>
+      <button class="tab-btn" data-tab="requests-tab"><i class="fas fa-inbox"></i><span>Requests 依頼</span><span id="req-badge" class="badge hidden">0</span></button>
+      <button class="tab-btn" data-tab="myteams-tab"><i class="fas fa-users"></i><span>My Teams チーム</span></button>
+      <button class="tab-btn" data-tab="profile-tab"><i class="fas fa-user"></i><span>Profile 名刺</span></button>
     </nav>
 
+    <!-- ========== EVENTS TAB ========== -->
     <div id="events-tab" class="tab-panel">
-      <section id="event-section" style="display:none;">
-        <h2>Post an Event</h2>
-        <input type="text" id="event-name" placeholder="Event Name">
-        <input type="text" id="event-category" placeholder="Category">
-        <input type="date" id="event-deadline">
-        <button id="post-event-btn">Post Event</button>
-        <p id="event-status"></p>
-
-        <h2>Browse Events</h2>
-        <div id="events-list"></div>
-      </section>
-    </div>
-
-    <div id="requests-tab" class="tab-panel" style="display:none;">
-      <section id="requests-section" style="display:none;">
-        <h2>Join Requests</h2>
-        <div id="requests-list"></div>
-      </section>
-    </div>
-
-    <div id="myteams-tab" class="tab-panel" style="display:none;">
-      <section id="my-teams-section" style="display:none;">
-        <h2>My Teams</h2>
-        <div id="my-teams-list"></div>
-      </section>
-
-      <section id="chat-section" style="display:none;">
-        <h2>Chat</h2>
-        <div id="chat-window" style="display:none;">
-          <button id="close-chat-btn">← Back</button>
-          <h3 id="chat-with-title"></h3>
-          <div id="messages-list"
-            style="height:250px; overflow-y:auto; border:1px solid #ddd; padding:10px; margin:10px 0; background:#fafafa;">
+      <section class="panel" id="event-section" style="display:none;">
+        <div class="panel-header">
+          <h2><i class="fas fa-bullhorn"></i> Post an Event 行事を登録</h2>
+        </div>
+        <div class="input-group">
+          <label for="event-name">Event Name 行事名</label>
+          <input type="text" id="event-name" placeholder="e.g. Hackathon 2026">
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label for="event-category">Category 分野</label>
+            <select id="event-category">
+              <option value="">Select category…</option>
+              <option>Hackathon</option>
+              <option>Cultural Fest</option>
+              <option>Sports</option>
+              <option>Tech Workshop</option>
+              <option>Quiz</option>
+              <option>Debate</option>
+              <option>Dance</option>
+              <option>Music</option>
+              <option>Other</option>
+            </select>
           </div>
-          <input type="text" id="message-input" placeholder="Type a message...">
-          <button id="send-message-btn">Send</button>
+          <div class="input-group">
+            <label for="event-deadline">Deadline 締切</label>
+            <input type="date" id="event-deadline">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="event-desc">Description <span class="optional">(optional) 説明</span></label>
+          <textarea id="event-desc" rows="2" placeholder="Short description…"></textarea>
+        </div>
+        <button id="post-event-btn" class="primary-btn">
+          <i class="fas fa-bullhorn"></i> Post Event 投稿
+        </button>
+        <p id="event-status" class="status-msg"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-search"></i> Browse Events 行事を探す</h2>
+          <div class="filter-chips" id="filter-chips">
+            <button class="filter-chip active" data-filter="all">All 全て</button>
+            <button class="filter-chip" data-filter="Hackathon">Hackathon</button>
+            <button class="filter-chip" data-filter="Cultural Fest">Cultural 文化</button>
+            <button class="filter-chip" data-filter="Sports">Sports 運動</button>
+          </div>
+        </div>
+        <div id="events-list" class="card-list"></div>
+      </section>
+    </div>
+
+    <!-- ========== REQUESTS TAB ========== -->
+    <div id="requests-tab" class="tab-panel" style="display:none;">
+      <section class="panel" id="requests-section" style="display:none;">
+        <div class="panel-header">
+          <h2><i class="fas fa-inbox"></i> Join Requests 参加依頼</h2>
+        </div>
+        <div id="requests-list" class="card-list"></div>
+      </section>
+    </div>
+
+    <!-- ========== MY TEAMS TAB ========== -->
+    <div id="myteams-tab" class="tab-panel" style="display:none;">
+      <section class="panel" id="my-teams-section" style="display:none;">
+        <div class="panel-header">
+          <h2><i class="fas fa-users"></i> My Teams 私のチーム</h2>
+        </div>
+        <div id="my-teams-list" class="card-list"></div>
+      </section>
+
+      <section class="panel" id="chat-section" style="display:none;">
+        <div id="chat-window" style="display:none;">
+          <div class="chat-header">
+            <button id="close-chat-btn" class="icon-btn"><i class="fas fa-arrow-left"></i></button>
+            <div class="chat-avatar">💬</div>
+            <div>
+              <h3 id="chat-with-title">Chat</h3>
+              <span class="chat-status">Online 接続中</span>
+            </div>
+          </div>
+          <div id="messages-list"></div>
+          <div class="chat-input-row">
+            <input type="text" id="message-input" placeholder="Type a message... メッセージ">
+            <button id="send-message-btn" class="send-btn"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+        <div id="chat-empty" class="empty-state">
+          <i class="fas fa-comments"></i>
+          <h3>No chat open</h3>
+          <p>Select a teammate from &ldquo;My Teams&rdquo; to start chatting.<br><em>チームメイトと話そう</em></p>
         </div>
       </section>
     </div>
 
+    <!-- ========== PROFILE TAB ========== -->
     <div id="profile-tab" class="tab-panel" style="display:none;">
-      <section id="profile-section" style="display:none;">
-        <h2>Set Up Your Profile</h2>
-        <input type="text" id="name" placeholder="Full Name">
-        <input type="text" id="branch" placeholder="Branch (e.g. CSE, ECE)">
-        <input type="text" id="year" placeholder="Year (e.g. 2nd Year)">
-        <input type="text" id="skills" placeholder="Skills (comma separated)">
-        <button id="save-profile-btn">Save Profile</button>
-        <p id="profile-status"></p>
+      <section class="panel" id="profile-section" style="display:none;">
+        <div class="profile-avatar">
+          <span id="profile-avatar-letter">👤</span>
+        </div>
+        <div class="panel-header centered">
+          <h2><i class="fas fa-user-cog"></i> Set Up Your Profile 名刺作成</h2>
+          <p class="subtitle">Tell your future teammates a bit about you <em>自分を紹介しよう</em></p>
+        </div>
+        <div class="input-group">
+          <label for="name">Full Name 氏名</label>
+          <input type="text" id="name" placeholder="e.g. Lokesh Kumar">
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label for="branch">Branch 専攻</label>
+            <input type="text" id="branch" placeholder="e.g. CSE, ECE">
+          </div>
+          <div class="input-group">
+            <label for="year">Year 学年</label>
+            <input type="text" id="year" placeholder="e.g. 2nd Year">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="skills">Skills <span class="optional">(comma separated) スキル</span></label>
+          <input type="text" id="skills" placeholder="e.g. Python, UI Design, Public Speaking">
+        </div>
+        <div class="input-group">
+          <label for="bio">Bio <span class="optional">(optional) 自己紹介</span></label>
+          <textarea id="bio" rows="2" placeholder="Tell people about yourself…"></textarea>
+        </div>
+        <button id="save-profile-btn" class="primary-btn">
+          <i class="fas fa-save"></i> Save Profile 保存
+        </button>
+        <p id="profile-status" class="status-msg"></p>
+        <div id="profile-summary" class="profile-summary hidden">
+          <h4><i class="fas fa-id-card"></i> Your Public Card 公開名刺</h4>
+          <div class="mini-profile-card">
+            <div class="mini-avatar" id="mini-avatar">👤</div>
+            <div>
+              <strong id="mini-name">—</strong><br>
+              <span id="mini-branch-year">—</span><br>
+              <span id="mini-skills">—</span>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <span class="footer-kanji">一期一会</span>
+    Nakama 仲間 — Every meeting is a once-in-a-lifetime encounter.
+  </footer>
+
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toast-container"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="modal-title">Are you sure? よろしいですか？</h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="secondary-btn">Cancel キャンセル</button>
+        <button id="modal-confirm" class="danger-btn">Confirm 確認</button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
