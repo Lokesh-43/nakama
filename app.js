@@ -168,6 +168,10 @@ const miniName = document.getElementById("mini-name");
 const miniBranchYear = document.getElementById("mini-branch-year");
 const miniSkills = document.getElementById("mini-skills");
 const profileAvatarLetter = document.getElementById("profile-avatar-letter");
+const verifyBanner = document.getElementById("verify-banner");
+const verifyResendBtn = document.getElementById("verify-resend-btn");
+const verifyCheckBtn = document.getElementById("verify-check-btn");
+let verifyCheckInterval = null;
 
 // ===== AUTH MODE TOGGLE =====
 function setAuthMode(mode) {
@@ -217,8 +221,16 @@ authForm.addEventListener("submit", (e) => {
     : auth.signInWithEmailAndPassword(email, password);
 
   promise
-    .then(() => {
-      showToast(authMode === "signup" ? "Account created! ようこそ Nakama 🎉" : "Welcome back! おかえりなさい 👋");
+    .then((userCredential) => {
+      if (authMode === "signup") {
+        const newUser = userCredential.user;
+        newUser.sendEmailVerification().catch((error) => {
+          console.warn("sendEmailVerification failed:", error);
+        });
+        showToast("Account created! Check your email to verify 📧", "info");
+      } else {
+        showToast("Welcome back! おかえりなさい 👋");
+      }
       authStatus.textContent = "";
     })
     .catch((error) => {
@@ -238,6 +250,24 @@ let currentUserData = null;
 
 auth.onAuthStateChanged((user) => {
   if (user) {
+    if (!user.emailVerified) {
+      // Block app access until email is verified
+      authSection.style.display = "none";
+      profileSection.style.display = "none";
+      eventSection.style.display = "none";
+      requestsSection.style.display = "none";
+      myTeamsSection.style.display = "none";
+      chatSection.style.display = "none";
+      tabNav.style.display = "none";
+      logoutBtn.style.display = "inline-flex";
+      userChip.style.display = "none";
+      verifyBanner.classList.remove("hidden");
+      startVerifyPolling();
+      updateUserChip(user);
+      return;
+    }
+    stopVerifyPolling();
+    verifyBanner.classList.add("hidden");
     authSection.style.display = "none";
     profileSection.style.display = "block";
     eventSection.style.display = "block";
@@ -246,12 +276,15 @@ auth.onAuthStateChanged((user) => {
     chatSection.style.display = "block";
     logoutBtn.style.display = "inline-flex";
     userChip.style.display = "flex";
+    tabNav.style.display = "flex";
     loadProfile(user.uid);
     loadEvents();
     loadRequests();
     loadMyTeams();
     updateUserChip(user);
   } else {
+    stopVerifyPolling();
+    verifyBanner.classList.add("hidden");
     authSection.style.display = "block";
     profileSection.style.display = "none";
     eventSection.style.display = "none";
@@ -260,6 +293,7 @@ auth.onAuthStateChanged((user) => {
     chatSection.style.display = "none";
     logoutBtn.style.display = "none";
     userChip.style.display = "none";
+    tabNav.style.display = "none";
     currentUserData = null;
   }
 });
@@ -271,6 +305,53 @@ function updateUserChip(user) {
     chipAvatar.textContent = getAvatarLetter(name);
   });
 }
+
+// ===== EMAIL VERIFICATION =====
+function stopVerifyPolling() {
+  if (verifyCheckInterval) {
+    clearInterval(verifyCheckInterval);
+    verifyCheckInterval = null;
+  }
+}
+
+function startVerifyPolling() {
+  if (verifyCheckInterval) return;
+  // Poll every 15s + check on window focus so verification is auto-detected
+  verifyCheckInterval = setInterval(checkEmailVerified, 15000);
+  window.addEventListener("focus", checkEmailVerified);
+}
+
+function checkEmailVerified() {
+  const user = auth.currentUser;
+  if (!user) return;
+  user.reload().then(() => {
+    if (user.emailVerified) {
+      stopVerifyPolling();
+      // Re-run the state handler to unlock the full app
+      auth.onAuthStateChanged(() => {});
+      location.reload();
+    }
+  }).catch((error) => {
+    console.warn("reload failed:", error);
+  });
+}
+
+verifyResendBtn.addEventListener("click", () => {
+  const user = auth.currentUser;
+  if (!user) return;
+  verifyResendBtn.disabled = true;
+  verifyResendBtn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Sending…`;
+  user.sendEmailVerification().then(() => {
+    showToast("Verification email sent! Check your inbox 📧", "info");
+  }).catch((error) => {
+    showToast("Error: " + error.message, "error");
+  }).finally(() => {
+    verifyResendBtn.disabled = false;
+    verifyResendBtn.innerHTML = `<i class="fas fa-paper-plane"></i> Resend`;
+  });
+});
+
+verifyCheckBtn.addEventListener("click", checkEmailVerified);
 
 // ===== PROFILE =====
 saveProfileBtn.addEventListener("click", () => {
@@ -910,7 +991,7 @@ tabButtons.forEach(btn => {
 
 // Second onAuthStateChanged for tab nav visibility
 auth.onAuthStateChanged((user) => {
-  tabNav.style.display = user ? "flex" : "none";
+  tabNav.style.display = (user && user.emailVerified) ? "flex" : "none";
 });
 
 // ===== INITIAL LOADING =====

@@ -13,6 +13,7 @@ Nakama (仲間, meaning "comrade" or "teammate") is a Japanese-themed web app th
 ## ✨ Features
 
 - **🔐 College Email Authentication** — Sign up / log in using your `@gprec.ac.in` college email (Firebase Auth).
+- **📧 Email Verification** — New accounts must verify their email before using the app; a banner with a "resend" option appears until verified.
 - **📅 Event Board** — Post and browse events with categories (Hackathon, Cultural Fest, Sports, Tech Workshop, Quiz, Debate, Dance, Music, Other) and deadlines.
 - **🏷️ Category Filters** — Quickly filter events by All, Hackathon, Cultural Fest, or Sports.
 - **👥 Team Creation** — Create a team for any event and specify how many members you need.
@@ -126,22 +127,27 @@ teamup-app/
 ## 🧑‍💻 Usage
 
 1. **Sign up** with your college email (`@gprec.ac.in`).
-2. **Set up your profile** — add your name, branch, year, skills, and bio.
-3. **Post an event** or **browse** existing events.
-4. **Create a team** for an event and specify the team size.
-5. **Request to join** other teams, or **accept/reject** incoming requests.
-6. **Chat** with your teammates in real time.
+2. **Verify your email** — check your inbox and click the verification link (a banner appears until you do).
+3. **Set up your profile** — add your name, branch, year, skills, and bio.
+4. **Post an event** or **browse** existing events.
+5. **Create a team** for an event and specify the team size.
+6. **Request to join** other teams, or **accept/reject** incoming requests.
+7. **Chat** with your teammates in real time.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] Email verification on sign-up
+- [x] Email verification on sign-up
 - [ ] Event search by keyword
+- [ ] Dark mode
 - [ ] Team leader assignment & roles
 - [ ] File/image uploads for event posters
-- [ ] Push notifications
-- [ ] Dark mode
+- [ ] In-app notifications
+- [ ] "My Teams" / "My Events" dashboard
+- [ ] Skill-based teammate suggestions
+- [ ] AI-powered team matching (Gemini)
+- [ ] Event completion status
 
 ---
 

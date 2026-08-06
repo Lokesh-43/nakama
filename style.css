@@ -255,6 +255,64 @@ main {
   position: relative;
 }
 
+/* ================= EMAIL VERIFICATION BANNER ================= */
+
+.verify-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, var(--card-bg), var(--primary-soft));
+  border: 1px solid rgba(198, 61, 47, 0.25);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  animation: modalPop 0.25s ease;
+}
+
+.verify-banner-icon {
+  font-size: 1.8em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(198, 61, 47, 0.25));
+}
+
+.verify-banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.verify-banner-content h3 {
+  font-family: var(--font-display);
+  font-size: 0.95em;
+  color: var(--primary-dark);
+  margin-bottom: 2px;
+}
+
+.verify-banner-content p {
+  font-size: 0.78em;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.verify-banner-content em {
+  font-size: 0.85em;
+  color: var(--primary-light);
+  font-style: normal;
+}
+
+.verify-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.verify-banner-actions .small-btn {
+  white-space: nowrap;
+  padding: 7px 14px;
+  font-size: 0.74em;
+}
+
 /* ================= LOADING SCREEN ================= */
 
 .loading-screen {
@@ -1423,6 +1481,29 @@ button:disabled {
 @media (max-width: 640px) {
   header {
     padding: 16px;
+  }
+
+  .verify-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: center;
+  }
+
+  .verify-banner-icon {
+    margin: 0 auto;
+  }
+
+  .verify-banner-content {
+    width: 100%;
+  }
+
+  .verify-banner-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .verify-banner-actions .small-btn {
+    flex: 1;
   }
 
   .header-inner {

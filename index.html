@@ -82,6 +82,21 @@
       <p id="auth-status" class="status-msg"></p>
     </section>
 
+    <!-- ========== EMAIL VERIFICATION BANNER ========== -->
+    <div id="verify-banner" class="verify-banner hidden">
+      <div class="verify-banner-icon">✉️</div>
+      <div class="verify-banner-content">
+        <h3>Please verify your email メール認証</h3>
+        <p>We sent a verification link to your college email. You'll need to verify before you can use Nakama.<br>
+          <em>メールを確認してください</em>
+        </p>
+      </div>
+      <div class="verify-banner-actions">
+        <button id="verify-resend-btn" class="small-btn btn-outline"><i class="fas fa-paper-plane"></i> Resend 再送信</button>
+        <button id="verify-check-btn" class="small-btn btn-primary"><i class="fas fa-check-circle"></i> I've Verified 確認</button>
+      </div>
+    </div>
+
     <!-- ========== TAB NAVIGATION ========== -->
     <nav id="tab-nav" style="display:none;">
       <button class="tab-btn active" data-tab="events-tab"><i class="fas fa-calendar-alt"></i><span>Events 行事</span></button>
